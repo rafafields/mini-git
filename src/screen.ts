@@ -3,7 +3,7 @@
 import type { State } from './state.ts';
 import type { Detail, Meta } from './meta.ts';
 import { relTime } from './meta.ts';
-import { renderRow, paint, fit, visibleRefs, shortRef, C, type Seg } from './row.ts';
+import { renderRow, paint, fit, visibleRefs, shortRef, mainSgr, C, type Seg } from './row.ts';
 import { strWidth } from './width.ts';
 
 export type View = {
@@ -47,6 +47,7 @@ function renderList(s: State, v: View, n: number, compact: boolean): string[] {
     return out;
   }
   const graphWidth = s.rows.reduce((w, r) => Math.max(w, r.graph.length), 0);
+  const main = mainSgr(s.rows);
   for (let i = 0; i < n; i++) {
     const row = s.rows[s.scroll + i];
     if (!row) { out.push(' '.repeat(v.cols)); continue; }
@@ -57,6 +58,7 @@ function renderList(s: State, v: View, n: number, compact: boolean): string[] {
       compact,
       graphWidth,
       meta: m ? { author: m.author, when: relTime(m.at, v.now) } : undefined,
+      mainSgr: main,
     }));
   }
   return out;
@@ -67,22 +69,30 @@ function renderPanel(s: State, v: View, n: number): string[] {
   const d = v.detail && c && v.detail.hash.startsWith(c.hash.slice(0, 7)) ? v.detail : null;
   const content: Seg[][] = [];
   const refs: Seg[] = c ? visibleRefs(c.refs).flatMap((r) => [{ t: '  ', sgr: '' }, { t: r.tag ? `⌂ ${r.name}` : r.name, sgr: `1;${r.sgr || C.text}` }]) : [];
+  // Cabecera: hash en el verde de la selección, autor en blanco, fecha apagada, ramas con su color.
   content.push([
-    { t: '◇  ', sgr: C.em },
-    { t: d?.hash ?? c?.hash ?? '', sgr: C.em },
-    { t: d ? `  ${d.author} · ${d.date}` : '  cargando…', sgr: C.dim },
+    { t: '◇  ', sgr: C.hashSel },
+    { t: d?.hash ?? c?.hash ?? '', sgr: C.hashSel },
+    ...(d
+      ? [{ t: `  ${d.author}`, sgr: C.msg }, { t: ` · ${d.date}`, sgr: C.dim }]
+      : [{ t: '  cargando…', sgr: C.dim }]),
     ...refs,
   ]);
-  content.push([{ t: '│  ', sgr: C.guide }, { t: d?.subject ?? c?.subject ?? '', sgr: `1;${C.em}` }]);
+  content.push([{ t: '│  ', sgr: C.guide }, { t: d?.subject ?? c?.subject ?? '', sgr: C.msgSel }]);
   if (d) {
-    for (const b of d.body) content.push([{ t: '│  ', sgr: C.guide }, { t: b, sgr: C.text }]);
+    for (const b of d.body) content.push([{ t: '│  ', sgr: C.guide }, { t: b, sgr: C.msg }]);
     if (d.files.length) content.push([{ t: '│', sgr: C.guide }]);
     for (const f of d.files) {
+      const lines: Seg[] = [{ t: '  ', sgr: '' }];
+      if (f.add) lines.push({ t: `+${f.add}`, sgr: C.add });
+      if (f.add && f.del) lines.push({ t: ' ', sgr: '' });
+      if (f.del) lines.push({ t: `−${f.del}`, sgr: C.del });
+      if (!f.add && !f.del) lines.push({ t: '+0', sgr: C.dim });
       content.push([
         { t: '│  ', sgr: C.guide },
-        { t: `${f.kind}  `, sgr: `1;${C.dim}` },
-        { t: f.path, sgr: C.text },
-        { t: `  +${f.add}${f.del ? ` −${f.del}` : ''}`, sgr: C.dim },
+        { t: `${f.kind}  `, sgr: C.kind[f.kind[0]] ?? `1;${C.dim}` },
+        { t: f.path, sgr: C.msg },
+        ...lines,
       ]);
     }
   }

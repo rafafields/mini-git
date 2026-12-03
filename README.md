@@ -3,17 +3,18 @@
 Grafo de git en la terminal, **en vivo** y de **solo lectura**: un carril por rama, el mensaje de cada commit a su derecha y el detalle solo cuando lo pides.
 
 ```
-◆     ●      4d9ddf8  feat(login): recordar la sesión          feature/login  ◂ HEAD  Ana     25 min
-│     ●      b3bd7af  feat(login): formulario de acceso                               Ana     50 min
-│   ┌─┘
-│   ○<┐      3808f79  merge: feature/export en develop                       develop  Luis     19 h
-│   │ ●      c79010e  feat(export): exportar a CSV               feature/export  Luis     19 h
+     ▶      4d9ddf8  feat(login): recordar la sesión          feature/login  ◂ HEAD  Ana     25 min
+     ●      b3bd7af  feat(login): formulario de acceso                               Ana     50 min
+   ┌─┘
+   ○◂┐      3808f79  merge: feature/export en develop                       develop  Luis     19 h
+   │ ●      c79010e  feat(export): exportar a CSV               feature/export  Luis     19 h
    ● login   ● develop   ● export                                   ±2   ● en vivo · 11:46:06
    ↑↓ mover   ⏎ detalle   / buscar   @ HEAD   q salir
 ```
 
 - La vista se actualiza sola cuando cambia algo en `.git` (commit, checkout, merge, fetch, `git add`…). Si no cambia nada, no ejecuta git.
-- Los colores son los de tu terminal: sigue su tema.
+- Los colores son los de tu terminal: sigue su tema, claro u oscuro (al arrancar pregunta a la terminal de qué color es su fondo; si no contesta, supone uno oscuro).
+- El commit seleccionado cambia su punto por `▶`: en blanco si está en `main`/`master`, en verde en cualquier otra rama. Su hash va en verde.
 - Nunca escribe en el repositorio.
 
 ## Requisitos
@@ -126,7 +127,8 @@ Los colores son nombres ANSI (`bright_red`, `cyan`…): los pinta tu terminal co
 | `src/graph.ts` | Lee la salida de git-graph: grafo con colores, hash, ramas, mensaje |
 | `src/meta.ts` | Autor y fecha (`git log`), detalle (`git show`), `±N` (`git status`) |
 | `src/state.ts` | Estado y respuesta a cada tecla (puro, sin E/S) |
-| `src/row.ts`, `src/screen.ts` | Dibujo de cada fila y de la pantalla completa |
+| `src/row.ts`, `src/screen.ts` | Dibujo de cada fila y de la pantalla completa; paleta para fondo claro u oscuro |
+| `src/background.ts` | Pregunta el color de fondo a la terminal (OSC 11) y decide si es claro |
 | `src/width.ts`, `src/ansi.ts` | Ancho real del texto (acentos, emoji, CJK) y códigos de color |
 | `src/watch.ts` | Vigila `.git` y agrupa las ráfagas de cambios (300 ms) |
 

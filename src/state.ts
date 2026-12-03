@@ -17,7 +17,9 @@ export type Ev =
   | { k: 'up' | 'down' | 'top' | 'bottom' | 'head' | 'enter' | 'esc' | 'quit' | 'slash' | 'backspace' | 'pageup' | 'pagedown' }
   | { k: 'char'; ch: string }
   | { k: 'click'; row: number }
-  | { k: 'wheel'; dir: 1 | -1 };
+  | { k: 'wheel'; dir: 1 | -1 }
+  // Fondo de la terminal, de la respuesta a OSC 11; lo atiende main.ts (la paleta), no el estado.
+  | { k: 'bg'; light: boolean };
 
 const commitIdx = (rows: Row[]) => rows.flatMap((r, i) => (r.commit ? [i] : []));
 

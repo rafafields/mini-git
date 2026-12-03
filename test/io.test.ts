@@ -4,6 +4,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseInput } from '../src/input.ts';
+import { isLightBackground } from '../src/background.ts';
 import { debounce, watchRepo } from '../src/watch.ts';
 import { findRepo, run } from '../src/git.ts';
 
@@ -48,4 +49,19 @@ test('findRepo y watchRepo en un repo real: un commit dispara un aviso', async (
   stop();
   assert.ok(n >= 1, `avisos: ${n}`);
   assert.ok(n <= 2, `una ráfaga debería dar 1 aviso (dio ${n})`);
+});
+
+test('parseInput: la respuesta OSC 11 (fondo) es un evento bg, no teclas', () => {
+  assert.deepEqual(parseInput('\x1b]11;rgb:ffff/ffff/ffff\x07'), [{ k: 'bg', light: true }]);
+  assert.deepEqual(parseInput('\x1b]11;rgb:0d0d/0a0a/1414\x1b\\j'), [{ k: 'bg', light: false }, { k: 'char', ch: 'j' }]);
+  assert.deepEqual(parseInput('\x1b]10;rgb:ffff/ffff/ffff\x07'), []); // otra OSC: se ignora
+  assert.deepEqual(parseInput('\x1b]11;rgb:ff'), []); // a medias: se descarta entera
+});
+
+test('isLightBackground: claro, oscuro y respuestas raras', () => {
+  assert.equal(isLightBackground('rgb:ffff/ffff/ffff'), true);
+  assert.equal(isLightBackground('rgb:fafa/fafa/fafa'), true);
+  assert.equal(isLightBackground('rgb:0c0c/0c0c/0c0c'), false);
+  assert.equal(isLightBackground('rgb:ff/ff/ff'), true); // 2 dígitos por canal
+  assert.equal(isLightBackground('nada'), null);
 });

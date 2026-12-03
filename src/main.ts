@@ -9,6 +9,8 @@ import { renderScreen, listHeight, type View } from './screen.ts';
 import { parseInput } from './input.ts';
 import { watchRepo } from './watch.ts';
 import { parseArgs, HELP } from './args.ts';
+import { BG_QUERY } from './background.ts';
+import { setLightBackground } from './row.ts';
 
 const ENTER = '\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h';
 const LEAVE = '\x1b[?1000l\x1b[?1006l\x1b[0m\x1b[?25h\x1b[?1049l';
@@ -119,11 +121,13 @@ async function main(argv: string[]): Promise<void> {
   process.on('exit', cleanup);
   process.on('uncaughtException', (e) => { cleanup(); process.stderr.write(`mini-git: ${e.stack ?? e}\n`); process.exit(1); });
 
-  out.write(ENTER);
+  // ENTER y la pregunta por el fondo (OSC 11): la respuesta llega por stdin como un evento 'bg'.
+  out.write(ENTER + BG_QUERY);
   process.stdin.setRawMode(true);
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', (chunk: string) => {
     for (const ev of parseInput(chunk)) {
+      if (ev.k === 'bg') { setLightBackground(ev.light); continue; }
       const v = view();
       const h = listHeight(state, v);
       if (ev.k === 'click') {

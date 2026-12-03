@@ -1,6 +1,7 @@
 // Bytes del teclado y del ratón (modo raw, ratón SGR) → eventos del visor.
 
 import type { Ev } from './state.ts';
+import { isLightBackground } from './background.ts';
 
 const CSI: Record<string, Ev> = {
   A: { k: 'up' }, B: { k: 'down' }, H: { k: 'top' }, F: { k: 'bottom' },
@@ -13,6 +14,15 @@ export function parseInput(buf: string): Ev[] {
   while (i < buf.length) {
     const ch = buf[i];
     if (ch === '\x1b') {
+      // Respuesta de la terminal (OSC): ESC ] n ; datos (BEL | ESC \). La 11 es el color de fondo.
+      if (buf[i + 1] === ']') {
+        const osc = /^\x1b\](\d+);([^\x07\x1b]*)(?:\x07|\x1b\\)/.exec(buf.slice(i));
+        if (!osc) break; // llegó a medias: se descarta, para no leerla como teclas
+        const light = osc[1] === '11' ? isLightBackground(osc[2]) : null;
+        if (light !== null) out.push({ k: 'bg', light });
+        i += osc[0].length;
+        continue;
+      }
       // Ratón SGR: ESC [ < b ; x ; y (M|m)
       const mouse = /^\x1b\[<(\d+);(\d+);(\d+)([Mm])/.exec(buf.slice(i));
       if (mouse) {
