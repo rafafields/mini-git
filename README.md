@@ -118,6 +118,7 @@ Los colores son nombres ANSI (`bright_red`, `cyan`…): los pinta tu terminal co
 
 | Archivo | Qué hace |
 |---|---|
+| `bin/mini-git.mjs`, `bin/ts.mjs` | Lanzador: quita los tipos de los `.ts` al cargarlos (Node no lo hace dentro de `node_modules`, donde queda tras instalarlo) |
 | `src/main.ts` | Arranque, pantalla alternativa, teclado, refrescos |
 | `src/args.ts` | Opciones de la línea de órdenes |
 | `src/git.ts` | Ejecuta git y git-graph; localiza el repo (también worktrees) |

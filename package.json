@@ -4,11 +4,11 @@
   "description": "Visor de grafo git en terminal, de solo lectura, encima de git-graph (estética EVA-01).",
   "type": "module",
   "private": true,
-  "bin": { "mini-git": "src/main.ts", "git-mini": "src/main.ts" },
+  "bin": { "mini-git": "bin/mini-git.mjs", "git-mini": "bin/mini-git.mjs" },
   "engines": { "node": ">=22.18" },
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "postinstall": "node src/setup.ts",
-    "setup": "node src/setup.ts"
+    "postinstall": "node --import ./bin/ts.mjs src/setup.ts",
+    "setup": "node --import ./bin/ts.mjs src/setup.ts"
   }
 }
