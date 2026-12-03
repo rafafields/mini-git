@@ -27,10 +27,10 @@ Grafo de git en la terminal, **en vivo** y de **solo lectura**: un carril por ra
 Un solo comando, en cualquier máquina con Node y git:
 
 ```
-npm install -g github:rafafields/mini-git
+npm install -g https://github.com/rafafields/mini-git/archive/refs/heads/main.tar.gz
 ```
 
-Crea el comando `mini-git` y el alias `git-mini`, que git también acepta como subcomando: `git mini`. Para actualizar, repite el mismo comando.
+Crea el comando `mini-git` y el alias `git-mini`, que git también acepta como subcomando: `git mini`. Para actualizar, repite el mismo comando. (La forma corta `github:rafafields/mini-git` no sirve: npm 11 deja el paquete global como un enlace a una carpeta temporal que luego borra.)
 
 Al instalar, mini-git:
 
