@@ -6,5 +6,9 @@
   "private": true,
   "bin": { "mini-git": "src/main.ts", "git-mini": "src/main.ts" },
   "engines": { "node": ">=22.18" },
-  "scripts": { "test": "node --test test/*.test.ts" }
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "postinstall": "node src/setup.ts",
+    "setup": "node src/setup.ts"
+  }
 }

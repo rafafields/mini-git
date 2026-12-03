@@ -1,6 +1,10 @@
 // Procesos externos: git y git-graph. Solo lectura.
 
 import { execFile } from 'node:child_process';
+import { gitGraphBin } from './setup.ts';
+
+/** El git-graph incluido en el paquete (vendor/) o, si no está, el del PATH. */
+export const GIT_GRAPH = gitGraphBin();
 
 export function run(cmd: string, args: string[], cwd: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -27,8 +31,8 @@ export async function findRepo(cwd: string): Promise<Repo> {
 /** null si todo está; si no, el aviso para la persona. */
 export async function checkTools(cwd: string): Promise<string | null> {
   try { await run('git', ['--version'], cwd); } catch { return 'No encuentro git en el PATH.'; }
-  try { await run('git-graph', ['--version'], cwd); } catch {
-    return 'No encuentro git-graph en el PATH. Instálalo desde https://github.com/git-bahn/git-graph/releases';
+  try { await run(GIT_GRAPH, ['--version'], cwd); } catch {
+    return 'No encuentro git-graph. Instálalo con `npm run setup` en la carpeta de mini-git, o déjalo en el PATH (https://github.com/git-bahn/git-graph/releases).';
   }
   return null;
 }

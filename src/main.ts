@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mini-git: visor del grafo git en terminal, en vivo y de solo lectura.
 
-import { run, findRepo, checkTools, describeGraphError, type Repo } from './git.ts';
+import { run, findRepo, checkTools, describeGraphError, GIT_GRAPH, type Repo } from './git.ts';
 import { graphArgs, parseGraphOutput } from './graph.ts';
 import { META_ARGS, STATUS_ARGS, parseMeta, parseDetail, parseDirty, detailArgs, type Detail, type Meta } from './meta.ts';
 import { initState, reduce, withRows, type State } from './state.ts';
@@ -22,7 +22,7 @@ async function main(argv: string[]): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) fail('mini-git necesita una terminal interactiva.');
   // Una pasada antes de abrir la interfaz: un fallo sin arreglo (falta el modelo) sale con un mensaje claro.
   let notice: string | undefined;
-  try { await run('git-graph', graphArgs(1, args.model), repo.top); } catch (e) {
+  try { await run(GIT_GRAPH, graphArgs(1, args.model), repo.top); } catch (e) {
     const err = describeGraphError((e as Error).message);
     if (err.fatal) fail(err.msg);
     notice = err.msg;
@@ -72,7 +72,7 @@ async function main(argv: string[]): Promise<void> {
     try {
       let graphErr: string | null = null;
       const [graph, log, status] = await Promise.all([
-        run('git-graph', graphArgs(args.n, args.model), repo.top).catch((e: Error) => { graphErr = e.message; return ''; }),
+        run(GIT_GRAPH, graphArgs(args.n, args.model), repo.top).catch((e: Error) => { graphErr = e.message; return ''; }),
         run('git', META_ARGS, repo.top).catch(() => ''),
         run('git', STATUS_ARGS, repo.top).catch(() => ''),
       ]);

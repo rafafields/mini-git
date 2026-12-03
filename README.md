@@ -20,27 +20,35 @@ Grafo de git en la terminal, **en vivo** y de **solo lectura**: un carril por ra
 
 - **Node.js 22.18 o superior.** Ejecuta el TypeScript directamente, sin compilar y sin dependencias.
 - **git**
-- **[git-graph](https://github.com/git-bahn/git-graph)** en el `PATH`. Es el que calcula los carriles.
-  - Windows: descarga el zip de la [última versión](https://github.com/git-bahn/git-graph/releases) y deja `git-graph.exe` en una carpeta del `PATH`.
-  - macOS / Linux: `brew install git-graph` o `cargo install git-graph`.
-
-Comprueba que los tienes:
-
-```
-node -v
-git --version
-git-graph --version
-```
+- **[git-graph](https://github.com/git-bahn/git-graph)**, que es el que calcula los carriles. **Se instala solo** con mini-git (ver abajo).
 
 ## Instalación
 
+Un solo comando, en cualquier máquina con Node y git:
+
 ```
-git clone <url-del-repo> mini-git
-cd mini-git
-npm link
+npm install -g github:rafafields/mini-git
 ```
 
-`npm link` crea el comando `mini-git` y el alias `git-mini`, que git también acepta como subcomando: `git mini`. Para actualizar más adelante basta con `git pull`.
+Crea el comando `mini-git` y el alias `git-mini`, que git también acepta como subcomando: `git mini`. Para actualizar, repite el mismo comando.
+
+Al instalar, mini-git:
+
+- descarga git-graph (v0.9.0, la última que publica ejecutables) dentro de su propia carpeta, en `vendor/`. No toca tu `PATH`;
+- copia el modelo [`carriles`](#un-color-por-rama-opcional-recomendado-con-gitflow) a la carpeta de modelos de git-graph, si no lo tienes ya.
+
+Si la descarga falla, la instalación sigue y mini-git usa el `git-graph` que tengas en el `PATH`. Solo hay ejecutables para x86-64: en un Mac con Apple Silicon funciona con Rosetta; en Linux ARM tendrás que instalar git-graph a mano (`cargo install git-graph`).
+
+### Para desarrollarlo
+
+```
+git clone https://github.com/rafafields/mini-git.git
+cd mini-git
+npm link
+npm run setup
+```
+
+`npm link` enlaza los comandos a esta carpeta, así que basta con `git pull` para actualizar. `npm run setup` descarga git-graph y copia el modelo (lo mismo que hace la instalación global).
 
 ## Uso
 
@@ -85,7 +93,7 @@ El modelo por defecto de git-graph colorea por *tipo* de rama, así que todas la
 - `master` en rojo y `develop` en magenta; el resto de ramas van rotando entre ocho colores;
 - los carriles de `feature/*`, `release/*`… se conservan aunque la rama se haya borrado tras el merge.
 
-Cópialo a la carpeta de modelos de git-graph y úsalo con `-m`:
+La instalación lo copia a la carpeta de modelos de git-graph. Si lo cambias, cópialo de nuevo a mano:
 
 ```
 # Windows (PowerShell)
@@ -113,6 +121,7 @@ Los colores son nombres ANSI (`bright_red`, `cyan`…): los pinta tu terminal co
 | `src/main.ts` | Arranque, pantalla alternativa, teclado, refrescos |
 | `src/args.ts` | Opciones de la línea de órdenes |
 | `src/git.ts` | Ejecuta git y git-graph; localiza el repo (también worktrees) |
+| `src/setup.ts` | Instalación: descarga git-graph a `vendor/` y copia el modelo `carriles` |
 | `src/graph.ts` | Lee la salida de git-graph: grafo con colores, hash, ramas, mensaje |
 | `src/meta.ts` | Autor y fecha (`git log`), detalle (`git show`), `±N` (`git status`) |
 | `src/state.ts` | Estado y respuesta a cada tecla (puro, sin E/S) |
