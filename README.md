@@ -1,0 +1,138 @@
+# mini-git
+
+Grafo de git en la terminal, **en vivo** y de **solo lectura**: un carril por rama, el mensaje de cada commit a su derecha y el detalle solo cuando lo pides.
+
+```
+◆     ●      4d9ddf8  feat(login): recordar la sesión          feature/login  ◂ HEAD  Ana     25 min
+│     ●      b3bd7af  feat(login): formulario de acceso                               Ana     50 min
+│   ┌─┘
+│   ○<┐      3808f79  merge: feature/export en develop                       develop  Luis     19 h
+│   │ ●      c79010e  feat(export): exportar a CSV               feature/export  Luis     19 h
+   ● login   ● develop   ● export                                   ±2   ● en vivo · 11:46:06
+   ↑↓ mover   ⏎ detalle   / buscar   @ HEAD   q salir
+```
+
+- La vista se actualiza sola cuando cambia algo en `.git` (commit, checkout, merge, fetch, `git add`…). Si no cambia nada, no ejecuta git.
+- Los colores son los de tu terminal: sigue su tema.
+- Nunca escribe en el repositorio.
+
+## Requisitos
+
+- **Node.js 22.18 o superior.** Ejecuta el TypeScript directamente, sin compilar y sin dependencias.
+- **git**
+- **[git-graph](https://github.com/git-bahn/git-graph)** en el `PATH`. Es el que calcula los carriles.
+  - Windows: descarga el zip de la [última versión](https://github.com/git-bahn/git-graph/releases) y deja `git-graph.exe` en una carpeta del `PATH`.
+  - macOS / Linux: `brew install git-graph` o `cargo install git-graph`.
+
+Comprueba que los tienes:
+
+```
+node -v
+git --version
+git-graph --version
+```
+
+## Instalación
+
+```
+git clone <url-del-repo> mini-git
+cd mini-git
+npm link
+```
+
+`npm link` crea el comando `mini-git` y el alias `git-mini`, que git también acepta como subcomando: `git mini`. Para actualizar más adelante basta con `git pull`.
+
+## Uso
+
+Desde cualquier carpeta de un repositorio:
+
+```
+mini-git
+```
+
+| Opción | Qué hace |
+|---|---|
+| `-n <N>` | Cuántos commits cargar (500 por defecto). |
+| `-C <carpeta>` | Muestra otro repositorio sin cambiar de carpeta. |
+| `-m <modelo>` | Modelo de ramas de git-graph (ver abajo). Sin él, el que git-graph use por defecto. |
+| `-h` | Ayuda. |
+
+### Atajos
+
+| Tecla | Acción |
+|---|---|
+| `↑` `↓` / `j` `k` / rueda | Mover la selección (salta las líneas de unión) |
+| `RePág` `AvPág` | Una pantalla arriba / abajo |
+| `Inicio` `Fin` / `g` `G` | Primer / último commit |
+| `@` | Ir a HEAD |
+| `⏎` / clic en la fila seleccionada | Abrir o cerrar el detalle (archivos y cuerpo del mensaje) |
+| `Esc` | Cerrar el detalle |
+| `/` | Buscar por hash, mensaje o autor; `⏎` salta al siguiente, `n` también fuera de la búsqueda |
+| `q` / `Ctrl+C` | Salir |
+
+### La barra inferior
+
+- **Leyenda**: las ramas visibles con su color.
+- **`±N`**: archivos modificados sin commitear. Se recalcula con cada cambio de git, no al guardar un archivo.
+- **`● en vivo · hh:mm:ss`**: hora del último cambio detectado.
+- **`▲ …`**: avisos, por ejemplo cuando el repositorio aún no tiene commits o git-graph falla un momento (la lista anterior se conserva).
+
+## Un color por rama (opcional, recomendado con gitflow)
+
+El modelo por defecto de git-graph colorea por *tipo* de rama, así que todas las `feature/*` comparten color. Con varias personas trabajando a la vez se lee mejor si cada rama tiene el suyo. Para eso, el repo incluye [`models/carriles.toml`](models/carriles.toml):
+
+- `master` / `main` a la izquierda, después `release` / `hotfix`, después `develop`;
+- `master` en rojo y `develop` en magenta; el resto de ramas van rotando entre ocho colores;
+- los carriles de `feature/*`, `release/*`… se conservan aunque la rama se haya borrado tras el merge.
+
+Cópialo a la carpeta de modelos de git-graph y úsalo con `-m`:
+
+```
+# Windows (PowerShell)
+copy models\carriles.toml $env:APPDATA\git-graph\models\
+
+# macOS
+cp models/carriles.toml ~/Library/Application\ Support/git-graph/models/
+
+# Linux
+cp models/carriles.toml ~/.config/git-graph/models/
+```
+
+```
+mini-git -m carriles
+```
+
+Para no escribirlo cada vez, crea un alias (por ejemplo, en PowerShell, `function gl { mini-git -m carriles @args }` en tu `$PROFILE`).
+
+Los colores son nombres ANSI (`bright_red`, `cyan`…): los pinta tu terminal con su tema.
+
+## Cómo funciona
+
+| Archivo | Qué hace |
+|---|---|
+| `src/main.ts` | Arranque, pantalla alternativa, teclado, refrescos |
+| `src/args.ts` | Opciones de la línea de órdenes |
+| `src/git.ts` | Ejecuta git y git-graph; localiza el repo (también worktrees) |
+| `src/graph.ts` | Lee la salida de git-graph: grafo con colores, hash, ramas, mensaje |
+| `src/meta.ts` | Autor y fecha (`git log`), detalle (`git show`), `±N` (`git status`) |
+| `src/state.ts` | Estado y respuesta a cada tecla (puro, sin E/S) |
+| `src/row.ts`, `src/screen.ts` | Dibujo de cada fila y de la pantalla completa |
+| `src/width.ts`, `src/ansi.ts` | Ancho real del texto (acentos, emoji, CJK) y códigos de color |
+| `src/watch.ts` | Vigila `.git` y agrupa las ráfagas de cambios (300 ms) |
+
+`git status` se ejecuta con `--no-optional-locks`, así que no bloquea un `git commit` que lances a la vez en otra terminal.
+
+## Tests
+
+```
+npm test
+```
+
+## Limitaciones conocidas
+
+- `-C` con una carpeta que no existe dice que no encuentra git.
+- Las rutas con acentos salen escapadas en el detalle (`"\303\251xito.txt"`).
+- Con HEAD separado (rebase, bisect) no aparece la marca `◂ HEAD`.
+- Los remotos que no se llaman `origin` se muestran como ramas locales.
+- Al cambiar el tamaño de la ventana, la selección puede quedar fuera de la vista hasta pulsar una tecla.
+- Cada actualización lee todo `git log --all`: en repos de cientos de miles de commits se notará.

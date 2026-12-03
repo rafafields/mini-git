@@ -1,0 +1,37 @@
+# Modelo de ramas para git-graph: gitflow con un color por rama.
+# Los colores son los ANSI de la terminal, así que siguen su tema.
+
+# Ramas que conservan su carril aunque se borren tras el merge
+# (git-graph recupera el nombre del mensaje de merge).
+persistence = [
+    "^(master|main|trunk)$",
+    "^(release|deploy|hotfix).*$",
+    "^(develop|dev)$",
+    "^feature.*$",
+    "^(patch|bugfix|fix).*$",
+    "^docs.*$",
+]
+
+# Carriles fijos a la izquierda, en este orden; el resto, a su derecha.
+order = [
+    "^(master|main|trunk)$",
+    "^(release|deploy|hotfix).*$",
+    "^(develop|dev)$",
+]
+
+[terminal_colors]
+# master y develop con color fijo; las demás ramas van rotando.
+matches = [
+    ["^(master|main|trunk)$", ["bright_red"]],
+    ["^(develop|dev)$", ["bright_magenta"]],
+    ["^.*$", ["bright_green", "bright_cyan", "bright_yellow", "bright_blue", "green", "cyan", "yellow", "blue"]],
+]
+unknown = ["white"]
+
+[svg_colors]
+matches = [
+    ["^(master|main|trunk)$", ["red"]],
+    ["^(develop|dev)$", ["purple"]],
+    ["^.*$", ["green", "teal", "orange", "blue"]],
+]
+unknown = ["gray"]

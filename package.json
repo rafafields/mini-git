@@ -1,0 +1,10 @@
+{
+  "name": "mini-git",
+  "version": "0.1.0",
+  "description": "Visor de grafo git en terminal, de solo lectura, encima de git-graph (estética EVA-01).",
+  "type": "module",
+  "private": true,
+  "bin": { "mini-git": "src/main.ts", "git-mini": "src/main.ts" },
+  "engines": { "node": ">=22.18" },
+  "scripts": { "test": "node --test test/*.test.ts" }
+}
